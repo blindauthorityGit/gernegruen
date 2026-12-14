@@ -11,10 +11,21 @@ export type OpeningHoursDay = {
 export type OpeningHoursException = {
   _key?: string;
   date: string;
+  endDate?: string;
   label?: string;
   isClosed?: boolean;
   opens?: string;
   closes?: string;
+};
+
+export type SiteNotice = {
+  isEnabled?: boolean;
+  title?: string;
+  body?: string;
+  showFrom?: string;
+  showThrough?: string;
+  buttonLabel?: string;
+  buttonHref?: string;
 };
 
 export type BusinessSettings = {
@@ -40,4 +51,5 @@ export type BusinessSettings = {
   coordinates: {latitude: number; longitude: number};
   openingHours: OpeningHoursDay[];
   exceptions?: OpeningHoursException[];
+  siteNotice?: SiteNotice;
 } | null;

@@ -21,7 +21,13 @@ export function addBerlinCalendarDays(dateKey: string, amount: number) {
 export function getOpeningHoursForDate(openingHours: OpeningHoursDay[], exceptions: OpeningHoursException[] = [], dateKey = getBerlinDateKey()) {
   const weekdayNumber = new Date(`${dateKey}T12:00:00Z`).getUTCDay() || 7;
   const regular = openingHours.find((entry) => entry.dayOfWeek === weekdayNumber);
-  const exception = exceptions.find((entry) => stegaClean(entry.date) === dateKey);
+  const exception = exceptions
+    .filter((entry) => {
+      const start = stegaClean(entry.date);
+      const end = stegaClean(entry.endDate || entry.date);
+      return start <= dateKey && dateKey <= end;
+    })
+    .sort((a, b) => stegaClean(b.date).localeCompare(stegaClean(a.date)))[0];
   if (!regular) return null;
   if (!exception) return {...regular, label: undefined};
   return {
@@ -31,6 +37,14 @@ export function getOpeningHoursForDate(openingHours: OpeningHoursDay[], exceptio
     closes: exception.closes ?? regular.closes,
     label: exception.label,
   };
+}
+
+export function formatOpeningExceptionDateRange(entry: OpeningHoursException) {
+  const start = stegaClean(entry.date);
+  const end = stegaClean(entry.endDate || entry.date);
+  const formatDate = (date: string) => new Intl.DateTimeFormat("de-DE", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}).format(new Date(`${date}T12:00:00Z`));
+  if (!start) return "";
+  return start === end ? formatDate(start) : `${formatDate(start)} bis einschließlich ${formatDate(end)}`;
 }
 
 export function formatOpeningHours(entry: (OpeningHoursDay & {label?: string}) | null | undefined) {

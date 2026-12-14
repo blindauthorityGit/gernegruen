@@ -20,6 +20,18 @@
 .submit:hover { background: var(--color-green-deep); }
 .submit:disabled { cursor: wait; opacity: .62; }
 .phone { color: var(--color-green-link); font-weight: 800; text-underline-offset: 3px; }
+.siteNoticeDialog { width: min(100% - 40px, 680px); }
+.siteNoticeDialog .header h2 { font-weight: 800; }
+.siteNoticeDialog .eyebrow { font-size: 11px; }
+.siteNoticeBody { margin: 20px 0 0; font-size: 17px; line-height: 1.65; white-space: pre-line; }
+.siteNoticeBody strong { font-weight: 800; }
+.siteNoticeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; }
+.siteNoticeLink, .siteNoticeDismiss { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-control); padding: 11px 20px; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.siteNoticeLink { background: var(--color-green-cta); color: #fff; }
+.siteNoticeLink:hover { background: var(--color-green-deep); }
+.siteNoticeDismiss { background: var(--color-surface-botanical); color: var(--color-green-deep); }
+.siteNoticeDismiss:hover { background: #e4ecd9; }
+.siteNoticeLink:focus-visible, .siteNoticeDismiss:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
 
 .dateField, .productPicker { min-width: 0; padding: 0; margin: 0; border: 0; }
 .dateField > legend, .productPicker > legend { color: var(--color-green-deep); font-size: 15px; font-weight: 800; }

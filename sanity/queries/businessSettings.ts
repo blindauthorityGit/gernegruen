@@ -10,6 +10,7 @@ export const BUSINESS_SETTINGS_QUERY = defineQuery(/* groq */ `
     phone, email, instagramHandle, legalSeo,
     coordinates {latitude, longitude},
     openingHours[] | order(dayOfWeek asc) {_key, dayOfWeek, day, shortDay, isClosed, opens, closes},
-    exceptions[] {_key, date, label, isClosed, opens, closes}
+    exceptions[] {_key, date, endDate, label, isClosed, opens, closes},
+    siteNotice {isEnabled, title, body, showFrom, showThrough, buttonLabel, buttonHref}
   }
 `);

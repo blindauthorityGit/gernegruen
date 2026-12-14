@@ -45,13 +45,26 @@ export const businessSettings = defineType({
       defineField({name: "opens", title: "Öffnet um", type: "string", description: "Format HH:mm"}),
       defineField({name: "closes", title: "Schließt um", type: "string", description: "Format HH:mm"}),
     ]})]}),
-    defineField({name: "exceptions", title: "Sonderöffnungszeiten und Feiertage", type: "array", of: [defineArrayMember({type: "object", fields: [
-      defineField({name: "date", title: "Datum", type: "date", validation: (rule) => rule.required()}),
+    defineField({name: "exceptions", title: "Sonderöffnungszeiten und Feiertage", type: "array", of: [defineArrayMember({type: "object", validation: (rule) => rule.custom((value) => {
+      const exception = value as {date?: string; endDate?: string} | undefined;
+      return !exception?.date || !exception.endDate || exception.endDate >= exception.date || "Das Enddatum muss am oder nach dem Startdatum liegen.";
+    }), fields: [
+      defineField({name: "date", title: "Von (Datum)", type: "date", validation: (rule) => rule.required()}),
+      defineField({name: "endDate", title: "Bis einschließlich (optional)", type: "date", description: "Leer lassen, wenn die Sonderzeit nur für einen Tag gilt."}),
       defineField({name: "label", title: "Anlass", type: "string", validation: (rule) => rule.max(100)}),
       defineField({name: "isClosed", title: "Geschlossen", type: "boolean", initialValue: false}),
       defineField({name: "opens", title: "Öffnet um", type: "string", description: "Format HH:mm"}),
       defineField({name: "closes", title: "Schließt um", type: "string", description: "Format HH:mm"}),
     ]})]}),
+    defineField({name: "siteNotice", title: "Website-Hinweis (Start-Popup)", type: "object", fields: [
+      defineField({name: "isEnabled", title: "Hinweis anzeigen", type: "boolean", initialValue: false}),
+      defineField({name: "title", title: "Überschrift", type: "string", validation: (rule) => rule.max(100)}),
+      defineField({name: "body", title: "Nachricht", type: "text", rows: 5, description: "Zeilenumbrüche bleiben im Hinweis erhalten.", validation: (rule) => rule.max(1200)}),
+      defineField({name: "showFrom", title: "Ab Datum (optional)", type: "date"}),
+      defineField({name: "showThrough", title: "Anzeigen bis einschließlich (optional)", type: "date"}),
+      defineField({name: "buttonLabel", title: "Linktext (optional)", type: "string", validation: (rule) => rule.max(50)}),
+      defineField({name: "buttonHref", title: "Linkziel (optional)", type: "string", description: "Interner Pfad wie /kontakt oder vollständige https-Adresse."}),
+    ]}),
   ],
   preview: {prepare: () => ({title: "Geschäftsdaten", subtitle: "Adresse, Kontakt und Öffnungszeiten"})},
 });

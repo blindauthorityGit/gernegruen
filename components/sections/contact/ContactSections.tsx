@@ -3,7 +3,7 @@ import {ContactMap} from "./ContactMap";
 import {Container} from "@/components/layout/Container";
 import {Button} from "@/components/ui/Button";
 import {Reveal} from "@/components/motion/Reveal";
-import {formatOpeningHours, getBerlinDateKey, getOpeningHoursForDate} from "@/lib/content/openingHours";
+import {formatOpeningExceptionDateRange, formatOpeningHours, getBerlinDateKey, getOpeningHoursForDate} from "@/lib/content/openingHours";
 import type {BusinessSettings} from "@/sanity/types/business";
 import styles from "./ContactSections.module.css";
 import {sanityDataAttribute} from "@/sanity/lib/dataAttribute";
@@ -26,7 +26,9 @@ export function ContactCards({business, cards}: {business: BusinessSettings; car
   if (!business) return null;
   const route = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${business.coordinates.latitude}%2C${business.coordinates.longitude}`;
   const instagram = business.instagramHandle ? stegaClean(business.instagramHandle).replace(/^@/, "") : undefined;
-  const today = getOpeningHoursForDate(business.openingHours, business.exceptions ?? [], getBerlinDateKey());
+  const todayKey = getBerlinDateKey();
+  const today = getOpeningHoursForDate(business.openingHours, business.exceptions ?? [], todayKey);
+  const upcomingExceptions = (business.exceptions ?? []).filter((item) => stegaClean(item.endDate || item.date) >= todayKey);
   const phoneHref = `tel:${stegaClean(business.phone).replace(/[^\d+]/g, "")}`;
 
   return <section className={styles.cardsSection} aria-label="Öffnungszeiten und Kontakt">
@@ -43,9 +45,9 @@ export function ContactCards({business, cards}: {business: BusinessSettings; car
               </li>;
             })}
           </ul>
-          {(business.exceptions ?? []).filter((item) => stegaClean(item.date) >= getBerlinDateKey()).length > 0 && <div className={styles.specialHours}>
+          {upcomingExceptions.length > 0 && <div className={styles.specialHours}>
             <h3>Sonderöffnungszeiten</h3>
-            <ul>{business.exceptions?.filter((item) => stegaClean(item.date) >= getBerlinDateKey()).map((item) => <li key={item.date}><span data-sanity={item._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${item._key}"].label`) : undefined}>{item.label || new Intl.DateTimeFormat("de-DE", {dateStyle: "medium", timeZone: "Europe/Berlin"}).format(new Date(`${stegaClean(item.date)}T12:00:00Z`))}</span><span data-sanity={item._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${item._key}"]`) : undefined}>{item.isClosed ? "geschlossen" : item.opens && item.closes ? `${item.opens}–${item.closes} Uhr` : "Öffnungszeiten siehe Laden"}</span></li>)}</ul>
+            <ul>{upcomingExceptions.map((item) => <li key={item._key ?? item.date}><span data-sanity={item._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${item._key}"].label`) : undefined}>{item.label ? `${item.label} · ` : ""}{formatOpeningExceptionDateRange(item)}</span><span data-sanity={item._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${item._key}"]`) : undefined}>{item.isClosed ? "geschlossen" : item.opens && item.closes ? `${item.opens}–${item.closes} Uhr` : "Öffnungszeiten siehe Laden"}</span></li>)}</ul>
           </div>}
         </article>
       </Reveal>
