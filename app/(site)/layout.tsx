@@ -27,6 +27,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     <GlobalDialogProvider
       pickupAvailability={availability}
       preorderCategories={toOrderableBakeryCategories(categories)}
+      siteNotice={business?.siteNotice}
     >
       <Header business={business} />
       {children}

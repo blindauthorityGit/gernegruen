@@ -56,7 +56,7 @@ function localBusinessStructuredData(business: BusinessSettings) {
     specialOpeningHoursSpecification: business.exceptions?.filter((entry) => entry.isClosed || (entry.opens && entry.closes)).map((entry) => ({
       "@type": "OpeningHoursSpecification",
       validFrom: stegaClean(entry.date),
-      validThrough: stegaClean(entry.date),
+      validThrough: stegaClean(entry.endDate || entry.date),
       opens: entry.isClosed ? "00:00" : entry.opens,
       closes: entry.isClosed ? "00:00" : entry.closes,
     })),

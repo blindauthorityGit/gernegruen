@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Container } from "./Container";
 import { FooterBleedSync } from "./FooterBleedSync";
-import { formatOpeningHours, getBerlinDateKey } from "@/lib/content/openingHours";
+import { formatOpeningExceptionDateRange, formatOpeningHours, getBerlinDateKey } from "@/lib/content/openingHours";
 import type {BusinessSettings} from "@/sanity/types/business";
 import styles from "./Footer.module.css";
 import {sanityDataAttribute} from "@/sanity/lib/dataAttribute";
@@ -40,8 +40,8 @@ export function Footer({business, settings}: {business: BusinessSettings; settin
             {(business?.openingHours ?? []).map((entry) => (
               <li key={entry.day}><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `openingHours[_key=="${entry._key}"].day`) : undefined}>{entry.day}</span><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `openingHours[_key=="${entry._key}"]`) : undefined}>{formatOpeningHours(entry)}</span></li>
             ))}
-            {(business?.exceptions ?? []).filter((entry) => stegaClean(entry.date) >= getBerlinDateKey()).map((entry) => (
-              <li key={entry.date}><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${entry._key}"].label`) : undefined}>{entry.label || new Intl.DateTimeFormat("de-DE", {dateStyle: "medium", timeZone: "Europe/Berlin"}).format(new Date(`${stegaClean(entry.date)}T12:00:00Z`))}</span><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${entry._key}"]`) : undefined}>{entry.isClosed ? "geschlossen" : entry.opens && entry.closes ? `${entry.opens} - ${entry.closes} Uhr` : "Öffnungszeiten siehe Laden"}</span></li>
+            {(business?.exceptions ?? []).filter((entry) => stegaClean(entry.endDate || entry.date) >= getBerlinDateKey()).map((entry) => (
+              <li key={entry._key ?? entry.date}><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${entry._key}"].label`) : undefined}>{entry.label ? `${entry.label} · ` : ""}{formatOpeningExceptionDateRange(entry)}</span><span data-sanity={entry._key ? sanityDataAttribute("businessSettings", "businessSettings", `exceptions[_key=="${entry._key}"]`) : undefined}>{entry.isClosed ? "geschlossen" : entry.opens && entry.closes ? `${entry.opens} - ${entry.closes} Uhr` : "Öffnungszeiten siehe Laden"}</span></li>
             ))}
           </ul>
         </section>

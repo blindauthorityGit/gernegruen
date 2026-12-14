@@ -141,6 +141,19 @@ production singleton while preserving all other business settings. Day
 exceptions override the matching regular weekday in the header and contact
 schedule.
 
+Under **Geschäftsdaten → Website-Hinweis (Start-Popup)** editors can enable an
+initial site-wide notice, edit its heading and line-broken message, optionally
+schedule its display dates, and add an optional link. Visitors see the notice on
+their first page load for that message in a browser tab; closing it keeps it
+hidden for the rest of that tab session. The notice is not shown outside its
+optional date window.
+
+Entries under **Sonderöffnungszeiten und Feiertage** can cover one date or a
+date range using **Von (Datum)** and **Bis einschließlich**. A range overrides
+the regular hours on each included date and is shown in the header, contact
+page, and footer; it also supplies the matching date range to the contact page's
+LocalBusiness structured data.
+
 `contactPage` controls the `/kontakt` page. Its hero image references the same
 Sanity asset as the About page. Card headings and directions copy are editable
 there; the bike and parking illustrations and copy reuse the existing About-page
